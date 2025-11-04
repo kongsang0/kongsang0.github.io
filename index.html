@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>miss U</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .popup {
+            position: fixed;
+            width: 220px;
+            min-height: 120px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            user-select: none;
+            transition: transform 0.2s;
+        }
+        
+        .popup:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .popup-header {
+            height: 20px;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        
+        .popup-content {
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.4;
+            color: #333;
+        }
+        
+        .final-popup {
+            width: 280px;
+            min-height: 150px;
+            border: 2px solid #000;
+            background-color: white;
+            z-index: 1001;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+        
+        .final-popup-content {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .final-popup h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #000;
+        }
+        
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .agree-btn, .refuse-btn {
+            border: 1px solid #000;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            background-color: white;
+            transition: all 0.2s;
+            color: #000;
+        }
+        
+        .agree-btn:hover {
+            background-color: #000;
+            color: white;
+        }
+        
+        .refuse-btn:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .counter {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            z-index: 999;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="counter" id="counter">消息: 0/125</div>
+    
+    <div id="final-popup" class="popup final-popup hidden">
+        <div class="final-popup-content">
+            <h2>和我单打？</h2>
+            <div class="button-container">
+                <button class="agree-btn" id="agree-btn">同意</button>
+                <button class="refuse-btn" id="refuse-btn">拒绝</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const finalPopup = document.getElementById('final-popup');
+            const agreeBtn = document.getElementById('agree-btn');
+            const refuseBtn = document.getElementById('refuse-btn');
+            const counter = document.getElementById('counter');
+            
+            const messages = [
+                "球不落地，永不放弃", "打球吗？", "你好久没和我打球了", "记得多喝水",
+                "想我没？", "今天开心吗？", "可以和我分享你的近况吗？", "我在力行管很想你🏸",
+                "和我单打", "别熬夜", "我想你了", "风会改变球的轨迹，而且我的落点是你",
+                "羽毛球是我们友谊的桥梁", "今天学了新发球，想发给你验收", "快来和我单打",
+                "打球不叫我？终究是错付了🥹", "等我，我在努力能为你兜底的人", "出门带伞",
+                "和我吃饭", "眼睛酸就闭眼一分钟", "每天笑一笑，真养颜", "为你，千千万万遍",
+                "和我去放风筝吗?", "晚安，好梦", "祝你学业有成", "我以为我们无话不说",
+                "作业写了吗", "有什么好吃的", "记得带球", "海内存知己，天涯若比邻",
+                "打球打球打球", "记得回信息啊", "你好高冷哦", "我的热情吵到你了吗",
+                "双打我会加油的", "快来训我", "天凉了，注意保暖", "你很像一个人",
+                "希望我能出现在你的回忆里", "明天打球吗", "林深时见鹿，球场里见你",
+                "不要拒绝我好吗", "随时都可找我", "我愿意倾听你的心事", "多吃肉",
+                "记得吃水果", "皮一下啦", "下一站，羽毛球馆", "相信自己",
+                "球不落地，永不放弃", "打球吗？", "你好久没和我打球了", "记得多喝水",
+                "想我没？", "今天开心吗？", "可以和我分享你的近况吗？", "我在力行管很想你🏸",
+                "和我单打", "别熬夜", "我想你了", "风会改变球的轨迹，而且我的落点是你",
+                "羽毛球是我们友谊的桥梁", "今天学了新发球，想发给你验收", "快来和我单打",
+                "打球不叫我？终究是错付了🥹", "等我，我在努力能为你兜底的人", "出门带伞",
+                "和我吃饭", "眼睛酸就闭眼一分钟", "每天笑一笑，真养颜", "为你，千千万万遍",
+                "和我去放风筝吗?", "晚安，好梦", "祝你学业有成", "我以为我们无话不说",
+                "作业写了吗", "有什么好吃的", "记得带球", "海内存知己，天涯若比邻",
+                "打球打球打球", "记得回信息啊", "你好高冷哦", "我的热情吵到你了吗",
+                "双打我会加油的", "快来训我", "天凉了，注意保暖", "你很像一个人",
+                "希望我能出现在你的回忆里", "明天打球吗", "林深时见鹿，球场里见你",
+                "不要拒绝我好吗", "随时都可找我", "我愿意倾听你的心事", "多吃肉",
+                "记得吃水果", "皮一下啦", "下一站，羽毛球馆", "相信自己",
+                "和我单打", "和我单打", "和我单打", "和我单打", "和我单打", 
+                "和我单打", "和我单打", "和我单打", "和我单打", "别爆我头啊", "和我单打", "和我单打", "和我单打", "和我单打", "别爆我头啊",
+                "杀心这么重", "风会改变球的轨迹，而且我的落点是你", "我在力行管很想你🏸"
+            ];
+            
+            const pinkColors = ["#FFB6C1", "#FFC0CB", "#DC143C", "#FF69B4", "#DB7093", "#FF1493"];
+            const blueColors = ["#87CEEB", "#87CEFA", "#00BFFF", "#1E90FF", "#6495ED", "#4169E1"];
+            const colors = [...pinkColors, ...blueColors];
+            
+            let popups = [];
+            let currentMessageIndex = 0;
+            
+            agreeBtn.addEventListener('click', agreeToPlay);
+            refuseBtn.addEventListener('click', moveFinalPopup);
+            
+            // 页面加载后立即开始
+            setTimeout(() => createPopup(0), 500);
+            
+            function createPopup(index) {
+                if (index >= messages.length) {
+                    setTimeout(showFinalPopup, 1000);
+                    return;
+                }
+                
+                const popup = document.createElement('div');
+                popup.className = 'popup';
+                
+                // 创建页眉
+                const header = document.createElement('div');
+                header.className = 'popup-header';
+                
+                // 随机颜色
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                header.style.backgroundColor = color;
+                
+                // 创建内容区域
+                const content = document.createElement('div');
+                content.className = 'popup-content';
+                content.textContent = messages[index];
+                
+                popup.appendChild(header);
+                popup.appendChild(content);
+                
+                // 随机位置
+                const x = Math.floor(Math.random() * (window.innerWidth - 240));
+                const y = Math.floor(Math.random() * (window.innerHeight - 140));
+                popup.style.left = `${x}px`;
+                popup.style.top = `${y}px`;
+                
+                document.body.appendChild(popup);
+                popups.push(popup);
+                
+                // 更新计数器
+                counter.textContent = `消息: ${index+1}/${messages.length}`;
+                
+                // 创建下一个弹窗
+                currentMessageIndex++;
+                const delay = 300 + Math.random() * 700; // 0.3到1秒的随机延迟
+                setTimeout(() => createPopup(currentMessageIndex), delay);
+            }
+            
+            function showFinalPopup() {
+                // 移除所有弹窗
+                popups.forEach(popup => {
+                    if (popup.parentNode) {
+                        popup.parentNode.removeChild(popup);
+                    }
+                });
+                
+                // 显示最终弹窗
+                finalPopup.classList.remove('hidden');
+                
+                // 居中显示
+                const x = (window.innerWidth - 280) / 2;
+                const y = (window.innerHeight - 150) / 2;
+                finalPopup.style.left = `${x}px`;
+                finalPopup.style.top = `${y}px`;
+                
+                // 隐藏计数器
+                counter.style.display = 'none';
+            }
+            
+            function agreeToPlay() {
+                alert('太好了！我们球场见！');
+                // 关闭所有窗口
+                window.close();
+            }
+            
+            function moveFinalPopup() {
+                const x = Math.floor(Math.random() * (window.innerWidth - 300));
+                const y = Math.floor(Math.random() * (window.innerHeight - 170));
+                finalPopup.style.left = `${x}px`;
+                finalPopup.style.top = `${y}px`;
+            }
+        });
+    </script>
+</body>
+</html>
